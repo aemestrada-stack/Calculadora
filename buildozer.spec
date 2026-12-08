@@ -34,7 +34,7 @@ version = 0.1
 # Application requirements
 requirements = python3,kivy==2.1.0,kivymd==0.104.2,pillow
 
-# Custom source folders for requirements
+# Custom source folders
 #requirements.source.kivy = ../../kivy
 
 # Presplash
@@ -53,7 +53,6 @@ orientation = portrait
 # OSX Specific
 #
 
-# author = © Copyright Info
 osx.python_version = 3.7.6
 osx.kivy_version = 1.9.1
 
@@ -69,17 +68,14 @@ android.api = 33
 # Minimum Android API
 android.minapi = 21
 
-# Android SDK version
-#android.sdk = 20
+# Accept Android SDK licenses automatically
+android.accept_sdk_license = True
 
 # Android NDK version
 #android.ndk = 23b
 
 # Android NDK API
 #android.ndk_api = 21
-
-# Private storage
-#android.private_storage = True
 
 # Android NDK directory
 #android.ndk_path =
@@ -92,9 +88,6 @@ android.minapi = 21
 
 # Skip SDK update
 #android.skip_update = False
-
-# Accept SDK license
-#android.accept_sdk_license = False
 
 # Android entry point
 #android.entrypoint = org.kivy.android.PythonActivity
@@ -145,7 +138,7 @@ android.minapi = 21
 #android.enable_androidx = True
 
 # Java compile options
-#android.add_compile_options = "sourceCompatibility = 1.8", "targetCompatibility = 1.8"
+#android.add_compile_options =
 
 # Gradle repositories
 #android.add_gradle_repositories =
@@ -218,7 +211,7 @@ android.allow_backup = True
 #android.backup_rules =
 
 # Manifest placeholders
-#android.manifest_placeholders = [:]
+#android.manifest_placeholders =
 
 # Skip byte compile
 #android.no-byte-compile-python = False
