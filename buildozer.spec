@@ -1,31 +1,11 @@
-[app]
-title = Calculadora
-package.name = calculadora
-package.domain = org.test
+      - name: Build APK with Buildozer
+        run: |
+          set -o pipefail
+          buildozer -v android debug 2>&1 | tee build.log
 
-source.dir = .
-source.include_exts = py,png,jpg,kv,atlas
-
-version = 0.1
-
-requirements = python3,kivy==2.3.0,kivymd==1.2.0,pillow
-
-presplash.filename = %(source.dir)s/calcu.png
-icon.filename = %(source.dir)s/calcu.png
-
-orientation = portrait
-fullscreen = 0
-
-android.api = 33
-android.minapi = 21
-android.ndk = 25b
-android.ndk_api = 21
-android.archs = arm64-v8a
-android.accept_sdk_license = True
-android.allow_backup = True
-android.debug_artifact = apk
-p4a.branch = release-2024.01.21
-
-[buildozer]
-log_level = 2
-warn_on_root = 1
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
