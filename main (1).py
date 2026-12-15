@@ -64,8 +64,6 @@ OPS = {
     ast.UAdd: operator.pos,
 }
 
-OPERATORS = "+-×÷"
-
 
 def _eval(node):
     if isinstance(node, ast.Expression):
@@ -127,6 +125,7 @@ class CalculadoraApp(MDApp):
 
     def guardar_historial(self):
         try:
+            os.makedirs(self.user_data_dir, exist_ok=True)
             with open(self.ruta_historial, "w", encoding="utf-8") as f:
                 json.dump(self.historial, f, ensure_ascii=False)
         except OSError:
@@ -135,9 +134,9 @@ class CalculadoraApp(MDApp):
     # ---------- Teclado ----------
     def crear_teclado(self):
         teclas = [
-            "C", "⌫", "%", "÷",
+            "C", "DEL", "%", "÷",
             "7", "8", "9", "×",
-            "4", "5", "6", "−",
+            "4", "5", "6", "-",
             "1", "2", "3", "+",
             "±", "0", ".", "=",
         ]
@@ -145,14 +144,14 @@ class CalculadoraApp(MDApp):
         for t in teclas:
             if t == "=":
                 color = self.theme_cls.primary_color
-            elif t in "C⌫%÷×−+":
+            elif t in ("C", "DEL", "%", "÷", "×", "-", "+"):
                 color = (0.25, 0.27, 0.45, 1)
             else:
                 color = (0.17, 0.17, 0.19, 1)
             grid.add_widget(
                 MDRaisedButton(
                     text=t,
-                    font_size="26sp",
+                    font_size="24sp" if t == "DEL" else "26sp",
                     size_hint=(1, 1),
                     md_bg_color=color,
                     on_release=lambda btn: self.presionar(btn.text),
@@ -163,17 +162,17 @@ class CalculadoraApp(MDApp):
         if tecla == "C":
             self.expr = ""
             self.acaba_de_calcular = False
-        elif tecla == "⌫":
+        elif tecla == "DEL":
             self.expr = self.expr[:-1]
         elif tecla == "=":
             self.calcular_final()
             return
         elif tecla == "±":
             self.cambiar_signo()
-        elif tecla in "÷×−+":
+        elif tecla in ("÷", "×", "-", "+"):
             self.agregar_operador(tecla)
         else:
-            if self.acaba_de_calcular and tecla not in "%":
+            if self.acaba_de_calcular and tecla != "%":
                 self.expr = ""
             self.acaba_de_calcular = False
             if tecla == "." and not self.puede_punto():
@@ -184,10 +183,10 @@ class CalculadoraApp(MDApp):
     def agregar_operador(self, op):
         self.acaba_de_calcular = False
         if not self.expr:
-            if op == "−":
-                self.expr = "−"
+            if op == "-":
+                self.expr = "-"
             return
-        if self.expr[-1] in "÷×−+":
+        if self.expr[-1] in ("÷", "×", "-", "+"):
             self.expr = self.expr[:-1] + op
         else:
             self.expr += op
@@ -195,7 +194,7 @@ class CalculadoraApp(MDApp):
     def puede_punto(self):
         actual = ""
         for c in reversed(self.expr):
-            if c in "÷×−+%":
+            if c in ("÷", "×", "-", "+", "%"):
                 break
             actual = c + actual
         return "." not in actual
@@ -203,10 +202,10 @@ class CalculadoraApp(MDApp):
     def cambiar_signo(self):
         if not self.expr:
             return
-        if self.expr.startswith("−"):
+        if self.expr.startswith("-"):
             self.expr = self.expr[1:]
         else:
-            self.expr = "−" + self.expr
+            self.expr = "-" + self.expr
 
     # ---------- Cálculo ----------
     def calcular_final(self):
@@ -239,7 +238,7 @@ class CalculadoraApp(MDApp):
         try:
             ids.result.text = formatear(calcular(self.expr)) if self.expr else "0"
         except Exception:
-            pass  # expresión incompleta: se mantiene el último resultado
+            pass
 
     # ---------- Historial ----------
     def open_history(self):
