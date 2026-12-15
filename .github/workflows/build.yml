@@ -3,10 +3,12 @@ name: CI
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-22.04
+    timeout-minutes: 90
 
     steps:
       - name: Checkout repository
@@ -23,27 +25,40 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Buildozer and system dependencies
+      - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake aidl
-          python -m pip install --upgrade pip setuptools wheel virtualenv
-          python -m virtualenv --upgrade-embed-wheels
-          python -m pip install buildozer==1.5.0 cython==0.29.33
+          sudo apt-get install -y git zip unzip autoconf automake libtool \
+            pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 \
+            cmake libffi-dev libssl-dev libltdl-dev aidl
 
-      - name: Configure Android SDK and Build-Tools
+      - name: Install Buildozer
         run: |
-          sudo mkdir -p $ANDROID_HOME/tools/bin
-          sudo ln -sf $ANDROID_HOME/cmdline-tools/latest/bin/* $ANDROID_HOME/tools/bin/
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;33.0.2" "platforms;android-33"
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install buildozer==1.5.0 "cython<3"
+
+      - name: Cache Buildozer
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.buildozer
+            .buildozer
+          key: buildozer-${{ hashFiles('buildozer.spec') }}
 
       - name: Build APK with Buildozer
-        run: |
-          buildozer android debug
+        run: buildozer -v android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: package
           path: bin/*.apk
+
+      - name: Upload logs if build failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buildozer-logs
+          path: |
+            .buildozer/android/platform/build-*/build/other_builds/*.log
+          if-no-files-found: ignore
