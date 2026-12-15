@@ -33,10 +33,18 @@ jobs:
           path: |
             .buildozer
             ~/.buildozer
-          key: buildozer-v3-${{ hashFiles('buildozer.spec') }}
+          key: buildozer-v4-${{ hashFiles('buildozer.spec') }}
 
       - name: Instalar Buildozer
         run: pip install --upgrade pip && pip install buildozer "cython<3"
+
+      - name: Descargar SDK y NDK base
+        run: buildozer -v android debug || true
+
+      - name: Instalar build-tools 34.0.0 (soluciona error de Aidl)
+        run: |
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK "build-tools;34.0.0"
 
       - name: Compilar APK
         run: buildozer -v android debug
