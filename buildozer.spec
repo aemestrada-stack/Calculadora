@@ -1,47 +1,21 @@
-name: Build APK
+[app]
+title = Calculadora
+package.name = calculadora
+package.domain = org.ejemplo
+source.dir = .
+source.include_exts = py,png,jpg,kv,atlas,json
+version = 1.0
 
-on:
-  push:
-    branches: [main, master]
-  workflow_dispatch:
+requirements = python3,kivy==2.3.0,kivymd==1.2.0,pillow
 
-jobs:
-  build:
-    runs-on: ubuntu-22.04
-    steps:
-      - uses: actions/checkout@v4
+orientation = portrait
+fullscreen = 0
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.10"
+android.api = 33
+android.minapi = 21
+android.archs = arm64-v8a, armeabi-v7a
+android.accept_sdk_license = True
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Dependencias del sistema
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y git zip unzip autoconf libtool pkg-config \
-            libffi-dev libssl-dev libltdl-dev build-essential
-
-      - name: Cache de Buildozer
-        uses: actions/cache@v4
-        with:
-          path: |
-            .buildozer
-            ~/.buildozer
-          key: buildozer-${{ hashFiles('buildozer.spec') }}
-
-      - name: Instalar Buildozer
-        run: pip install buildozer "cython<3"
-
-      - name: Compilar APK
-        run: buildozer -v android debug
-
-      - name: Subir APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: calculadora-apk
-          path: bin/*.apk
+[buildozer]
+log_level = 2
+warn_on_root = 1
