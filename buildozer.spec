@@ -1,37 +1,47 @@
-[app]
+name: Build APK
 
-title = Calculadora
-package.name = calculadora
-package.domain = org.test
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
 
-source.dir = .
-source.include_exts = py,png,jpg,kv,atlas,db
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
 
-version = 0.1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
 
-requirements = python3==3.10.14,hostpython3==3.10.14,kivy==2.3.0,kivymd==1.2.0,sqlite3,pillow
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
 
-presplash.filename = %(source.dir)s/calcu.png
-icon.filename = %(source.dir)s/calcu.png
+      - name: Dependencias del sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf libtool pkg-config \
+            libffi-dev libssl-dev libltdl-dev build-essential
 
-orientation = portrait
-fullscreen = 0
+      - name: Cache de Buildozer
+        uses: actions/cache@v4
+        with:
+          path: |
+            .buildozer
+            ~/.buildozer
+          key: buildozer-${{ hashFiles('buildozer.spec') }}
 
-android.permissions = WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE
-android.api = 33
-android.minapi = 21
-android.ndk = 25b
-android.ndk_api = 21
-android.build_tools = 33.0.2
-android.sdk_path = /usr/local/lib/android/sdk
-android.skip_update = True
-android.accept_sdk_license = True
-android.archs = arm64-v8a, armeabi-v7a
-android.allow_backup = True
-android.debug_artifact = apk
-p4a.branch = release-2024.01.21
+      - name: Instalar Buildozer
+        run: pip install buildozer "cython<3"
 
-[buildozer]
+      - name: Compilar APK
+        run: buildozer -v android debug
 
-log_level = 2
-warn_on_root = 1
+      - name: Subir APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: calculadora-apk
+          path: bin/*.apk
